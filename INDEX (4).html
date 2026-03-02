@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multiplayer Portfolio Diversification Battle</title>
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    overflow-x:hidden;
+}
+h1,h2{text-align:center;}
+#topbar{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 30px;
+    font-weight:bold;
+}
+.container{text-align:center;margin-top:20px;}
+button{
+    padding:10px 18px;
+    margin:8px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.asset{
+    display:inline-block;
+    background:rgba(255,255,255,0.15);
+    padding:20px;
+    margin:15px;
+    border-radius:20px;
+    width:200px;
+    transition:transform 0.4s;
+}
+.asset:hover{
+    transform:scale(1.1) rotateY(10deg);
+}
+.progress-bar{
+    width:40%;
+    height:25px;
+    background:grey;
+    border-radius:15px;
+    margin:10px auto;
+}
+.progress{
+    height:100%;
+    width:0%;
+    background:limegreen;
+    border-radius:15px;
+}
+.leaderboard{
+    display:flex;
+    justify-content:space-around;
+    margin-top:20px;
+    font-size:18px;
+}
+.activeTurn{
+    color:yellow;
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+<div id="timer">Time: 120</div>
+<div id="goalMode">Mode: Not Selected</div>
+</div>
+
+<h1>🏆 Portfolio Diversification Battle</h1>
+<h2>Team A vs Team B</h2>
+
+<div class="container">
+<h2>Select Investment Horizon</h2>
+<button onclick="setMode('Short Term')">Short Term Goal</button>
+<button onclick="setMode('Long Term')">Long Term Goal</button>
+
+<h2 id="turnIndicator">Current Turn: Team A</h2>
+
+<div class="asset" onclick="selectAsset('Equity',15,30)">📈 Equity<br>High Risk | High Return</div>
+<div class="asset" onclick="selectAsset('Debt',6,8)">💵 Debt<br>Low Risk | Stable</div>
+<div class="asset" onclick="selectAsset('Gold',8,15)">🥇 Gold<br>Diversifier</div>
+<div class="asset" onclick="selectAsset('Real Estate',10,20)">🏠 Real Estate<br>Wealth Asset</div>
+
+<div class="leaderboard">
+<div>
+<h3>Team A Score</h3>
+<div class="progress-bar"><div id="progressA" class="progress"></div></div>
+<p id="scoreA">0</p>
+</div>
+<div>
+<h3>Team B Score</h3>
+<div class="progress-bar"><div id="progressB" class="progress"></div></div>
+<p id="scoreB">0</p>
+</div>
+</div>
+
+<button onclick="startQuiz()">Start Final 10 MCQ Quiz</button>
+<div id="quizSection"></div>
+
+</div>
+
+<script>
+let timeLeft=120;
+let mode="";
+let teamA=0;
+let teamB=0;
+let currentTeam="A";
+
+let timer=setInterval(function(){
+    timeLeft--;
+    document.getElementById("timer").innerHTML="Time: "+timeLeft;
+    if(timeLeft<=0){
+        clearInterval(timer);
+        declareWinner();
+    }
+},1000);
+
+function setMode(selected){
+    mode=selected;
+    document.getElementById("goalMode").innerHTML="Mode: "+mode;
+}
+
+function selectAsset(name,returnRate,risk){
+    if(mode===""){
+        alert("Please select Short Term or Long Term mode first!");
+        return;
+    }
+
+    let gain=Math.floor(Math.random()*returnRate);
+    let volatility=Math.floor(Math.random()*risk);
+
+    if(mode==="Short Term" && name==="Debt"){
+        gain+=5;
+    }
+    if(mode==="Long Term" && name==="Equity"){
+        gain+=8;
+    }
+
+    let net=gain-(volatility/6);
+
+    if(currentTeam==="A"){
+        teamA+=net;
+        if(teamA<0) teamA=0;
+        document.getElementById("scoreA").innerHTML=Math.floor(teamA);
+        document.getElementById("progressA").style.width=Math.min(teamA,100)+"%";
+        currentTeam="B";
+    }else{
+        teamB+=net;
+        if(teamB<0) teamB=0;
+        document.getElementById("scoreB").innerHTML=Math.floor(teamB);
+        document.getElementById("progressB").style.width=Math.min(teamB,100)+"%";
+        currentTeam="A";
+    }
+
+    document.getElementById("turnIndicator").innerHTML="Current Turn: Team "+currentTeam;
+    alert(name+" chosen! Return: "+gain+" | Risk Impact: "+volatility);
+}
+
+function declareWinner(){
+    if(teamA>teamB){
+        alert("🏆 Team A Wins!");
+    }else if(teamB>teamA){
+        alert("🏆 Team B Wins!");
+    }else{
+        alert("It's a Tie!");
+    }
+}
+
+const quizData=[
+{q:"1. Diversification reduces:",a:["Systematic Risk","Unsystematic Risk","Returns","Inflation"],c:1},
+{q:"2. Best for short-term goal:",a:["Equity","Debt","Crypto","VC"],c:1},
+{q:"3. Long-term growth asset:",a:["Equity","Savings","Cash","FD only"],c:0},
+{q:"4. Risk-return tradeoff means:",a:["Higher risk higher return","No risk","Guaranteed gain","None"],c:0},
+{q:"5. Gold acts as:",a:["Income asset","Hedge","Speculation","Loan"],c:1},
+{q:"6. Real estate is:",a:["Liquid","Illiquid","Risk-free","Daily traded"],c:1},
+{q:"7. Young investors can take:",a:["Higher risk","Zero risk","No equity","Only FD"],c:0},
+{q:"8. Portfolio allocation depends on:",a:["Goals","Weather","Friends","Random"],c:0},
+{q:"9. Debt provides:",a:["Stable income","High volatility","Speculation","Loss"],c:0},
+{q:"10. Proper diversification improves:",a:["Stability","Confusion","Loss","Taxes"],c:0}
+];
+
+function startQuiz(){
+    let html="<h2>🧠 Final Quiz Battle</h2>";
+    quizData.forEach((item,index)=>{
+        html+="<p>"+item.q+"</p>";
+        item.a.forEach((opt,i)=>{
+            html+=`<button onclick="checkAnswer(${index},${i})">${opt}</button><br>`;
+        });
+    });
+    document.getElementById("quizSection").innerHTML=html;
+}
+
+function checkAnswer(qIndex,ans){
+    if(ans===quizData[qIndex].c){
+        if(currentTeam==="A"){teamA+=10;}
+        else{teamB+=10;}
+        alert("Correct! +10 points to Team "+currentTeam);
+    }else{
+        alert("Wrong Answer!");
+    }
+    document.getElementById("scoreA").innerHTML=Math.floor(teamA);
+    document.getElementById("scoreB").innerHTML=Math.floor(teamB);
+}
+</script>
+
+</body>
+</html>
